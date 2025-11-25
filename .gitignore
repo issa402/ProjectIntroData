@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Data files (too large for git)
+*.csv
+*.txt
+
+# Keep important documentation
+!PROJECT_PROPOSAL.md
+!ORAL_EXAM_PREPARATION.md
+!UNDERSTANDING_ALL_OUTPUT.md
+!QUICK_REFERENCE.md
+!PROJECT_DELIVERABLES_SUMMARY.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Kaggle cache
+.cache/
+
