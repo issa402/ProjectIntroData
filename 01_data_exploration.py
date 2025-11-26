@@ -27,8 +27,20 @@ print("=" * 80)
 print("\n[STEP 1] Loading Dataset 1: Player Performance Stats (2024-2025)")
 print("-" * 80)
 
-# Define the path to Dataset 1 (downloaded via kagglehub)
-dataset1_path = "/home/iscjmz/.cache/kagglehub/datasets/hubertsidorowicz/football-players-stats-2024-2025/versions/43"
+# Try to load dataset paths from file (created by download_datasets.py)
+# This makes the script work on any machine (Windows, Mac, Linux)
+
+try:
+    with open('dataset_paths.txt', 'r') as f:
+        lines = f.readlines()
+        dataset1_path = lines[0].split('=')[1].strip()
+        dataset2_path = lines[1].split('=')[1].strip()
+    print(f"✅ Loaded dataset paths from dataset_paths.txt")
+except FileNotFoundError:
+    print("❌ ERROR: dataset_paths.txt not found!")
+    print("   Please run: python download_datasets.py")
+    print("   This will download the datasets and create the paths file.")
+    exit(1)
 
 # Load the full dataset with 250+ columns
 # This contains detailed statistics for every player in top 5 European leagues
@@ -78,8 +90,8 @@ print("\n" + "=" * 80)
 print("[STEP 2] Loading Dataset 2: Transfermarkt Market Values")
 print("-" * 80)
 
-# Define the path to Dataset 2
-dataset2_path = "/home/iscjmz/.cache/kagglehub/datasets/davidcariboo/player-scores/versions/602"
+# dataset2_path was already loaded from dataset_paths.txt above (line 36)
+# No need to redefine it here
 
 # Load the players table (contains player names, IDs, positions)
 players_tm_path = os.path.join(dataset2_path, "players.csv")

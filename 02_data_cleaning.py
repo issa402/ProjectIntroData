@@ -29,12 +29,20 @@ print("=" * 80)
 print("\n[STEP 1] Loading datasets from cache...")
 print("-" * 80)
 
-# Define the path to Dataset 1 (Player Performance Stats)
-# This is where kagglehub saved the files after download
-dataset1_path = "/home/iscjmz/.cache/kagglehub/datasets/hubertsidorowicz/football-players-stats-2024-2025/versions/43"
+# Try to load dataset paths from file (created by download_datasets.py)
+# This makes the script work on any machine (Windows, Mac, Linux)
 
-# Define the path to Dataset 2 (Transfermarkt Market Values)
-dataset2_path = "/home/iscjmz/.cache/kagglehub/datasets/davidcariboo/player-scores/versions/602"
+try:
+    with open('dataset_paths.txt', 'r') as f:
+        lines = f.readlines()
+        dataset1_path = lines[0].split('=')[1].strip()
+        dataset2_path = lines[1].split('=')[1].strip()
+    print(f"✅ Loaded dataset paths from dataset_paths.txt")
+except FileNotFoundError:
+    print("❌ ERROR: dataset_paths.txt not found!")
+    print("   Please run: python download_datasets.py")
+    print("   This will download the datasets and create the paths file.")
+    exit(1)
 
 # Load the light version of player stats (165 columns, more manageable)
 # This contains all essential statistics without redundant goalkeeper columns
@@ -43,6 +51,7 @@ df_stats = pd.read_csv(players_stats_file)
 print(f"✅ Loaded player stats: {df_stats.shape[0]} rows × {df_stats.shape[1]} columns")
 
 # Load the players table from Transfermarkt (contains player IDs and names)
+
 players_tm_file = os.path.join(dataset2_path, "players.csv")
 df_players_tm = pd.read_csv(players_tm_file)
 print(f"✅ Loaded Transfermarkt players: {df_players_tm.shape[0]} rows × {df_players_tm.shape[1]} columns")
@@ -260,8 +269,13 @@ df_merged = df_stats_top5.merge(
 # Rename market_value_latest to market_value_in_eur for consistency
 df_merged = df_merged.rename(columns={'market_value_latest': 'market_value_in_eur'})
 
-print(f"✅ Merged datasets: {df_merged.shape[0]} players matched")
+print(f"✅ Merged datasets: {df_merged.shape[0]} players matched (before deduplication)")
 print(f"   Match rate: {df_merged.shape[0] / df_stats_top5.shape[0] * 100:.1f}% of top 5 league players")
+
+# Remove duplicate rows (keep first occurrence)
+# Duplicates can occur when multiple stats rows match the same player
+df_merged = df_merged.drop_duplicates(subset=['Player', 'Squad', 'Comp'], keep='first')
+print(f"✅ Removed duplicates: {df_merged.shape[0]} unique players remaining")
 
 # ============================================================================
 # STEP 8: HANDLE MISSING VALUES (Course Requirement: Data Cleaning)

@@ -64,17 +64,21 @@ predictions_full['Value_Difference'] = predictions_full['Predicted_Value'] - pre
 # Ratio < 1 = overvalued
 predictions_full['Value_Ratio'] = predictions_full['Predicted_Value'] / predictions_full['Actual_Value']
 
-# Find top 20 most undervalued players
+# Find ALL undervalued players (predicted > actual)
 # These are players whose predicted value is much higher than actual value
 # Great targets for clubs looking for bargains!
-undervalued = predictions_full.nlargest(20, 'Value_Difference')
+undervalued_all = predictions_full[predictions_full['Value_Difference'] > 0].copy()
+undervalued_all = undervalued_all.sort_values('Value_Difference', ascending=False)
 
-print("\n📊 TOP 20 MOST UNDERVALUED PLAYERS:")
+# Get top 20 for display
+undervalued_top20 = undervalued_all.head(20)
+
+print(f"\n📊 TOP 20 MOST UNDERVALUED PLAYERS (out of {len(undervalued_all)} total):")
 print("(Predicted value significantly higher than actual market value)")
 print("-" * 80)
 
-# Display undervalued players with key information
-undervalued_display = undervalued[[
+# Display top 20 undervalued players with key information
+undervalued_display = undervalued_top20[[
     'Player', 'Squad', 'Comp', 'Position_Primary', 'Age', 'Gls', 'Ast',
     'Actual_Value', 'Predicted_Value', 'Value_Difference'
 ]].copy()
@@ -90,9 +94,17 @@ print(undervalued_display[[
     'Actual_Value_M', 'Predicted_Value_M', 'Difference_M'
 ]].to_string(index=False))
 
-# Save undervalued players to CSV
-undervalued_display.to_csv('data/undervalued_players.csv', index=False)
-print(f"\n✅ Saved undervalued players to: data/undervalued_players.csv")
+# Save ALL undervalued players to CSV (not just top 20)
+undervalued_all_display = undervalued_all[[
+    'Player', 'Squad', 'Comp', 'Position_Primary', 'Age', 'Gls', 'Ast',
+    'Actual_Value', 'Predicted_Value', 'Value_Difference'
+]].copy()
+undervalued_all_display['Actual_Value_M'] = undervalued_all_display['Actual_Value'] / 1_000_000
+undervalued_all_display['Predicted_Value_M'] = undervalued_all_display['Predicted_Value'] / 1_000_000
+undervalued_all_display['Difference_M'] = undervalued_all_display['Value_Difference'] / 1_000_000
+
+undervalued_all_display.to_csv('data/undervalued_players.csv', index=False)
+print(f"\n✅ Saved ALL {len(undervalued_all)} undervalued players to: data/undervalued_players.csv")
 
 # ============================================================================
 # STEP 3: IDENTIFY OVERVALUED PLAYERS
@@ -100,17 +112,21 @@ print(f"\n✅ Saved undervalued players to: data/undervalued_players.csv")
 print("\n[STEP 3] Identifying overvalued players...")
 print("-" * 80)
 
-# Find top 20 most overvalued players
+# Find ALL overvalued players (predicted < actual)
 # These are players whose actual value is much higher than predicted
 # May be overpriced due to hype, brand value, or other non-statistical factors
-overvalued = predictions_full.nsmallest(20, 'Value_Difference')
+overvalued_all = predictions_full[predictions_full['Value_Difference'] < 0].copy()
+overvalued_all = overvalued_all.sort_values('Value_Difference', ascending=True)
 
-print("\n📊 TOP 20 MOST OVERVALUED PLAYERS:")
+# Get top 20 for display
+overvalued_top20 = overvalued_all.head(20)
+
+print(f"\n📊 TOP 20 MOST OVERVALUED PLAYERS (out of {len(overvalued_all)} total):")
 print("(Actual value significantly higher than predicted value)")
 print("-" * 80)
 
-# Display overvalued players
-overvalued_display = overvalued[[
+# Display top 20 overvalued players
+overvalued_display = overvalued_top20[[
     'Player', 'Squad', 'Comp', 'Position_Primary', 'Age', 'Gls', 'Ast',
     'Actual_Value', 'Predicted_Value', 'Value_Difference'
 ]].copy()
@@ -124,9 +140,17 @@ print(overvalued_display[[
     'Actual_Value_M', 'Predicted_Value_M', 'Difference_M'
 ]].to_string(index=False))
 
-# Save overvalued players to CSV
-overvalued_display.to_csv('data/overvalued_players.csv', index=False)
-print(f"\n✅ Saved overvalued players to: data/overvalued_players.csv")
+# Save ALL overvalued players to CSV (not just top 20)
+overvalued_all_display = overvalued_all[[
+    'Player', 'Squad', 'Comp', 'Position_Primary', 'Age', 'Gls', 'Ast',
+    'Actual_Value', 'Predicted_Value', 'Value_Difference'
+]].copy()
+overvalued_all_display['Actual_Value_M'] = overvalued_all_display['Actual_Value'] / 1_000_000
+overvalued_all_display['Predicted_Value_M'] = overvalued_all_display['Predicted_Value'] / 1_000_000
+overvalued_all_display['Difference_M'] = overvalued_all_display['Value_Difference'] / 1_000_000
+
+overvalued_all_display.to_csv('data/overvalued_players.csv', index=False)
+print(f"\n✅ Saved ALL {len(overvalued_all)} overvalued players to: data/overvalued_players.csv")
 
 # ============================================================================
 # STEP 4: LEAGUE-SPECIFIC ANALYSIS
@@ -391,7 +415,7 @@ END OF REPORT
 """
 
 # Save summary report
-with open('data/FINAL_SUMMARY_REPORT.txt', 'w') as f:
+with open('data/FINAL_SUMMARY_REPORT.txt', 'w', encoding='utf-8') as f:
     f.write(summary_report)
 
 print(summary_report)
