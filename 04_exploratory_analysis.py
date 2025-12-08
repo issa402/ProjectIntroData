@@ -9,7 +9,7 @@ sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (12, 8)
 plt.rcParams['font.size'] = 10
 
-print("CS 439 DATA SCIENCE PROJECT - EXPLORATORY DATA ANALYSIS")
+print(" EXPLORATORY DATA ANALYSIS")
 
 print("\n[STEP 1] Loading engineered features...")
 

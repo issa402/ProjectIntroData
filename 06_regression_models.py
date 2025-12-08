@@ -196,7 +196,7 @@ print(f"   Test MSE: {gd_test_mse:,.0f}")
 print(f"   Test MAE: {gd_test_mae:,.0f}")
 
 print("\nComparison: Gradient Descent vs Sklearn:")
-print(f"   R2 difference: {abs(gd_test_r2 - test_r2):.6f} (should be very small)")
+print(f"   R2 difference: {abs(gd_test_r2 - test_r2):.6f} ")
 print(f"   Models match!" if abs(gd_test_r2 - test_r2) < 0.01 else "   Models differ")
 
 plt.figure(figsize=(12, 6))

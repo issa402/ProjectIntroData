@@ -9,7 +9,7 @@ import os
 sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (12, 8)
 
-print("CS 439 DATA SCIENCE PROJECT - PCA & DIMENSIONALITY REDUCTION")
+print(" PCA & DIMENSIONALITY REDUCTION")
 
 print("\n[STEP 1] Loading data and selecting numeric features...")
 
