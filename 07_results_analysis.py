@@ -7,9 +7,9 @@ import os
 sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (12, 8)
 
-print("CS 439 DATA SCIENCE PROJECT - RESULTS ANALYSIS & INSIGHTS")
 
-print("\n[STEP 1] Loading predictions and data...")
+
+print("\n[STEP 1] Loading predictions and data")
 
 predictions = pd.read_csv('data/predictions.csv')
 print(f"Loaded predictions: {predictions.shape[0]} players")
@@ -25,7 +25,7 @@ predictions_full = predictions.merge(
 
 print(f"Merged data: {predictions_full.shape[0]} players with full information")
 
-print("\n[STEP 2] Identifying undervalued players...")
+print("\n[STEP 2] Identifying undervalued players")
 
 predictions_full['Value_Difference'] = predictions_full['Predicted_Value'] - predictions_full['Actual_Value']
 predictions_full['Value_Ratio'] = predictions_full['Predicted_Value'] / predictions_full['Actual_Value']
@@ -36,7 +36,7 @@ undervalued_all = undervalued_all.sort_values('Value_Difference', ascending=Fals
 undervalued_top20 = undervalued_all.head(20)
 
 print(f"\nTOP 20 MOST UNDERVALUED PLAYERS (out of {len(undervalued_all)} total):")
-print("(Predicted value significantly higher than actual market value)")
+
 
 undervalued_display = undervalued_top20[[
     'Player', 'Squad', 'Comp', 'Position_Primary', 'Age', 'Gls', 'Ast',
@@ -63,7 +63,7 @@ undervalued_all_display['Difference_M'] = undervalued_all_display['Value_Differe
 undervalued_all_display.to_csv('data/undervalued_players.csv', index=False)
 print(f"\nSaved ALL {len(undervalued_all)} undervalued players to: data/undervalued_players.csv")
 
-print("\n[STEP 3] Identifying overvalued players...")
+print("\n[STEP 3] Identifying overvalued players")
 
 overvalued_all = predictions_full[predictions_full['Value_Difference'] < 0].copy()
 overvalued_all = overvalued_all.sort_values('Value_Difference', ascending=True)
@@ -71,7 +71,6 @@ overvalued_all = overvalued_all.sort_values('Value_Difference', ascending=True)
 overvalued_top20 = overvalued_all.head(20)
 
 print(f"\nTOP 20 MOST OVERVALUED PLAYERS (out of {len(overvalued_all)} total):")
-print("(Actual value significantly higher than predicted value)")
 
 overvalued_display = overvalued_top20[[
     'Player', 'Squad', 'Comp', 'Position_Primary', 'Age', 'Gls', 'Ast',
@@ -98,7 +97,7 @@ overvalued_all_display['Difference_M'] = overvalued_all_display['Value_Differenc
 overvalued_all_display.to_csv('data/overvalued_players.csv', index=False)
 print(f"\nSaved ALL {len(overvalued_all)} overvalued players to: data/overvalued_players.csv")
 
-print("\n[STEP 4] Analyzing valuation patterns by league...")
+print("\n[STEP 4] Analyzing valuation patterns by league")
 
 league_analysis = predictions_full.groupby('Comp').agg({
     'Value_Difference': ['mean', 'median', 'std'],
@@ -124,7 +123,6 @@ print("(Negative difference = league overvalues players on average)")
 print(league_analysis.to_string())
 
 league_analysis.to_csv('data/league_valuation_analysis.csv')
-print(f"\nSaved league analysis to: data/league_valuation_analysis.csv")
 
 fig, ax = plt.subplots(figsize=(12, 6))
 leagues = league_analysis.index
@@ -142,10 +140,9 @@ plt.xticks(rotation=45, ha='right')
 plt.tight_layout()
 
 plt.savefig('visualizations/14_league_valuation_analysis.png', dpi=300, bbox_inches='tight')
-print(f"Saved league analysis plot to: visualizations/14_league_valuation_analysis.png")
 plt.close()
 
-print("\n[STEP 5] Analyzing valuation patterns by position...")
+print("\n[STEP 5] Analyzing valuation patterns by position")
 
 position_analysis = predictions_full.groupby('Position_Primary').agg({
     'Value_Difference': ['mean', 'median'],
@@ -170,9 +167,8 @@ print("\nPOSITION VALUATION ANALYSIS:")
 print(position_analysis.to_string())
 
 position_analysis.to_csv('data/position_valuation_analysis.csv')
-print(f"\nSaved position analysis to: data/position_valuation_analysis.csv")
 
-print("\n[STEP 6] Analyzing valuation patterns by age...")
+print("\n[STEP 6] Analyzing valuation patterns by age")
 
 predictions_full['Age_Bin'] = pd.cut(
     predictions_full['Age'],
@@ -193,15 +189,15 @@ print("\nAGE GROUP VALUATION ANALYSIS:")
 print(age_analysis.to_string())
 
 age_analysis.to_csv('data/age_valuation_analysis.csv')
-print(f"\nSaved age analysis to: data/age_valuation_analysis.csv")
 
-print("\n[STEP 7] Finding best value young players...")
+
+print("\n[STEP 7] Finding best value young players")
 
 young_players = predictions_full[predictions_full['Age'] < 23].copy()
 young_undervalued = young_players.nlargest(15, 'Value_Ratio')
 
 print("\nTOP 15 UNDERVALUED YOUNG PLAYERS (Under 23):")
-print("(High potential - predicted value much higher than current value)")
+
 
 young_display = young_undervalued[[
     'Player', 'Squad', 'Comp', 'Age', 'Gls', 'Ast',
@@ -216,9 +212,8 @@ print(young_display[[
 ]].to_string(index=False))
 
 young_display.to_csv('data/young_undervalued_players.csv', index=False)
-print(f"\nSaved young undervalued players to: data/young_undervalued_players.csv")
 
-print("\n[STEP 8] Creating comprehensive summary report...")
+print("\n[STEP 8] Creating comprehensive summary report")
 
 total_players = len(predictions_full)
 avg_actual_value = predictions_full['Actual_Value'].mean()
@@ -235,24 +230,20 @@ best_model = model_comparison.iloc[0]
 r2_col = 'R2' if 'R2' in model_comparison.columns else 'R²'
 
 summary_report = f"""
-{'='*80}
-CS 439 DATA SCIENCE PROJECT - FINAL SUMMARY REPORT
-{'='*80}
+Predicting Player Market Value in Europe's Top 5 Football Leagues
 
-PROJECT: Predicting Player Market Value in Europe's Top 5 Football Leagues
 
-{'='*80}
 1. DATASET SUMMARY
-{'='*80}
+
 Total Players Analyzed: {total_players}
 Average Actual Market Value: {avg_actual_value:,.0f}
 Average Predicted Market Value: {avg_predicted_value:,.0f}
 Average Prediction Error: {avg_error:,.0f}
 Median Prediction Error: {median_error:,.0f}
 
-{'='*80}
+
 2. MODEL PERFORMANCE
-{'='*80}
+
 
 Best Model: {best_model['Model']}
 R2 Score: {best_model[r2_col]:.4f}
@@ -262,9 +253,9 @@ Mean Absolute Error: {best_model['MAE']:,.0f}
 All Models Tested:
 {model_comparison.to_string(index=False)}
 
-{'='*80}
+
 3. KEY FINDINGS
-{'='*80}
+
 
 Undervalued Players: {num_undervalued} ({num_undervalued/total_players*100:.1f}%)
 Overvalued Players: {num_overvalued} ({num_overvalued/total_players*100:.1f}%)
@@ -272,33 +263,21 @@ Overvalued Players: {num_overvalued} ({num_overvalued/total_players*100:.1f}%)
 Top 5 Most Undervalued Players:
 {undervalued_display[['Player', 'Squad', 'Actual_Value_M', 'Predicted_Value_M']].head().to_string(index=False)}
 
-{'='*80}
+
 4. LEAGUE INSIGHTS
-{'='*80}
+
 {league_analysis[['Avg_Difference', 'Avg_Ratio', 'Num_Players']].to_string()}
 
-{'='*80}
+
 5. POSITION INSIGHTS
-{'='*80}
+
 {position_analysis[['Avg_Difference', 'Avg_Actual_Value', 'Num_Players']].to_string()}
 
-{'='*80}
-6. RECOMMENDATIONS
-{'='*80}
 
-For Clubs Looking for Bargains:
-- Focus on undervalued players in {league_analysis.index[0]}
-- Target young players (under 23) with high predicted values
-- Consider {position_analysis['Avg_Difference'].idxmax()} position for best value
 
-For Selling Clubs:
-- Players in {league_analysis.index[-1]} may command premium prices
-- Peak selling age: 26-28 years old
-- Highlight xG and efficiency metrics in negotiations
 
-{'='*80}
 7. COURSE CONCEPTS APPLIED
-{'='*80}
+
 
 Regex: Cleaned player names, extracted nationality codes
 Linear Regression: Univariate and multivariate models
@@ -311,18 +290,18 @@ Pandas Optimization: Memory reduction, efficient data types
 Model Complexity: Train-test split, cross-validation, regularization
 Evaluation Metrics: R2, MSE, MAE, cross-validation scores
 
-{'='*80}
+
 END OF REPORT
-{'='*80}
+
 """
 
 with open('data/FINAL_SUMMARY_REPORT.txt', 'w', encoding='utf-8') as f:
     f.write(summary_report)
 
 print(summary_report)
-print(f"\nSaved summary report to: data/FINAL_SUMMARY_REPORT.txt")
 
-print("\n[STEP 9] Creating final visualization...")
+
+print("\n[STEP 9] Creating final visualization")
 
 fig, ax = plt.subplots(figsize=(14, 10))
 
@@ -348,12 +327,9 @@ ax.grid(True, alpha=0.3)
 
 plt.tight_layout()
 plt.savefig('visualizations/15_undervalued_vs_overvalued.png', dpi=300, bbox_inches='tight')
-print(f"Saved final visualization to: visualizations/15_undervalued_vs_overvalued.png")
 plt.close()
 
-print("\nRESULTS ANALYSIS COMPLETE!")
-print("\nPROJECT COMPLETE! All analysis finished successfully!")
-print("\nOutput Files Created:")
+
 print("   - data/undervalued_players.csv")
 print("   - data/overvalued_players.csv")
 print("   - data/young_undervalued_players.csv")

@@ -7,9 +7,9 @@ pd.set_option('display.max_columns', 50)
 pd.set_option('display.max_rows', 100)
 pd.set_option('display.width', 1000)
 
-print("CS 439 DATA SCIENCE PROJECT - DATA CLEANING & MERGING")
 
-print("\n[STEP 1] Loading datasets from cache...")
+
+print("\n[STEP 1] Loading datasets from cache")
 
 try:
     with open('dataset_paths.txt', 'r') as f:
@@ -36,7 +36,7 @@ competitions_file = os.path.join(dataset2_path, "competitions.csv")
 df_competitions = pd.read_csv(competitions_file)
 print(f"Loaded competitions: {df_competitions.shape[0]} rows x {df_competitions.shape[1]} columns")
 
-print("\n[STEP 2] Cleaning player names with regex...")
+print("\n[STEP 2] Cleaning player names with regex")
 
 def clean_player_name(name):
     if pd.isna(name):
@@ -56,7 +56,7 @@ df_players_tm['full_name'] = (df_players_tm['first_name'].fillna('') + ' ' +
 df_players_tm['full_name_clean'] = df_players_tm['full_name'].apply(clean_player_name)
 print(f"Cleaned {df_players_tm.shape[0]} player names in Transfermarkt dataset")
 
-print("\n[STEP 3] Extracting nationality codes with regex...")
+print("\n[STEP 3] Extracting nationality codes with regex")
 
 def extract_nationality(nation_str):
     if pd.isna(nation_str):
@@ -105,7 +105,7 @@ print(f"Filtered to top 5 leagues: {df_stats_top5.shape[0]} players (from {df_st
 print("\nPlayers per league:")
 print(df_stats_top5['Comp'].value_counts())
 
-print("\n[STEP 6] Processing market valuations...")
+print("\n[STEP 6] Processing market valuations")
 
 df_valuations['date'] = pd.to_datetime(df_valuations['date'])
 df_valuations_sorted = df_valuations.sort_values(['player_id', 'date'], ascending=[True, False])
@@ -146,7 +146,7 @@ print(f"   Match rate: {df_merged.shape[0] / df_stats_top5.shape[0] * 100:.1f}% 
 df_merged = df_merged.drop_duplicates(subset=['Player', 'Squad', 'Comp'], keep='first')
 print(f"Removed duplicates: {df_merged.shape[0]} unique players remaining")
 
-print("\n[STEP 8] Handling missing values...")
+print("\n[STEP 8] Handling missing values")
 
 print("Missing values in key columns BEFORE cleaning:")
 key_columns = ['Gls', 'Ast', 'Min', 'Age', 'market_value_in_eur', 'xG', 'xAG']
@@ -168,7 +168,7 @@ for col in numeric_cols:
 
 print(f"Filled remaining missing numeric values with 0")
 
-print("\n[STEP 9] Optimizing memory usage...")
+print("\n[STEP 9] Optimizing memory usage")
 
 memory_before = df_merged.memory_usage(deep=True).sum() / 1024**2
 print(f"Memory usage BEFORE optimization: {memory_before:.2f} MB")
@@ -187,7 +187,7 @@ memory_after = df_merged.memory_usage(deep=True).sum() / 1024**2
 print(f"Memory usage AFTER optimization: {memory_after:.2f} MB")
 print(f"Memory saved: {memory_before - memory_after:.2f} MB ({(1 - memory_after/memory_before)*100:.1f}%)")
 
-print("\n[STEP 10] Saving cleaned dataset...")
+print("\n[STEP 10] Saving cleaned dataset")
 
 os.makedirs('data', exist_ok=True)
 
@@ -204,5 +204,5 @@ print(f"   Positions: {df_merged['Position_Primary'].nunique()}")
 print(f"   Market value range: {df_merged['market_value_in_eur'].min():,.0f} - {df_merged['market_value_in_eur'].max():,.0f}")
 print(f"   Average market value: {df_merged['market_value_in_eur'].mean():,.0f}")
 
-print("\nDATA CLEANING & MERGING COMPLETE!")
+
 

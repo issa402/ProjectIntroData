@@ -9,9 +9,9 @@ import os
 sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (12, 8)
 
-print(" PCA & DIMENSIONALITY REDUCTION")
 
-print("\n[STEP 1] Loading data and selecting numeric features...")
+
+print("\n[STEP 1] Loading data and selecting numeric features")
 
 df = pd.read_csv('data/engineered_features.csv')
 print(f"Loaded data: {df.shape[0]} rows x {df.shape[1]} columns")
@@ -24,9 +24,9 @@ X = df[features_for_pca].copy()
 X = X.fillna(0)
 
 print(f"Selected {X.shape[1]} numeric features for PCA")
-print(f"   Features: {features_for_pca[:10]}... (showing first 10)")
+print(f"   Features: {features_for_pca[:10]}")
 
-print("\n[STEP 2] Standardizing features...")
+print("\n[STEP 2] Standardizing features")
 
 scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
@@ -35,7 +35,7 @@ print(f"Standardized {X_scaled.shape[1]} features")
 print(f"   Mean of scaled features: {X_scaled.mean():.6f} (should be ~0)")
 print(f"   Std of scaled features: {X_scaled.std():.6f} (should be ~1)")
 
-print("\n[STEP 3] Applying PCA...")
+print("\n[STEP 3] Applying PCA")
 
 pca = PCA(n_components=None)
 X_pca = pca.fit_transform(X_scaled)
@@ -55,7 +55,7 @@ print(f"\nComponents needed for 90% variance: {n_components_90}")
 n_components_95 = np.argmax(cumulative_variance >= 0.95) + 1
 print(f"Components needed for 95% variance: {n_components_95}")
 
-print("\n[STEP 4] Creating scree plot...")
+print("\n[STEP 4] Creating scree plot")
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 
@@ -82,10 +82,9 @@ ax2.set_xlim(0, min(31, len(cumulative_variance) + 1))
 
 plt.tight_layout()
 plt.savefig('visualizations/07_pca_scree_plot.png', dpi=300, bbox_inches='tight')
-print(f"Saved scree plot to: visualizations/07_pca_scree_plot.png")
 plt.close()
 
-print("\n[STEP 5] Creating 2D PCA visualization...")
+print("\n[STEP 5] Creating 2D PCA visualization")
 
 pca_df = pd.DataFrame({
     'PC1': X_pca[:, 0],
@@ -114,7 +113,6 @@ ax.grid(True, alpha=0.3)
 ax.legend(title='League', loc='best', frameon=True, shadow=True)
 plt.tight_layout()
 plt.savefig('visualizations/08_pca_2d_by_league.png', dpi=300, bbox_inches='tight')
-print(f"Saved 2D PCA plot (by league) to: visualizations/08_pca_2d_by_league.png")
 plt.close()
 
 fig, ax = plt.subplots(figsize=(14, 10))
@@ -135,10 +133,9 @@ ax.grid(True, alpha=0.3)
 ax.legend(title='Position', loc='best', frameon=True, shadow=True)
 plt.tight_layout()
 plt.savefig('visualizations/09_pca_2d_by_position.png', dpi=300, bbox_inches='tight')
-print(f"Saved 2D PCA plot (by position) to: visualizations/09_pca_2d_by_position.png")
 plt.close()
 
-print("\n[STEP 6] Analyzing principal component loadings...")
+print("\n[STEP 6] Analyzing principal component loadings")
 
 loadings = pca.components_.T * np.sqrt(pca.explained_variance_)
 loadings_df = pd.DataFrame(
@@ -157,9 +154,9 @@ for i in range(min(5, loadings_df.shape[1])):
         print(f"   {feature}: {actual_loading:.3f}")
 
 loadings_df.to_csv('data/pca_loadings.csv')
-print(f"\nSaved PCA loadings to: data/pca_loadings.csv")
 
-print("\n[STEP 7] Creating reduced dataset with top principal components...")
+
+print("\n[STEP 7] Creating reduced dataset with top principal components")
 
 n_components_final = 15
 pca_final = PCA(n_components=n_components_final)
@@ -177,13 +174,12 @@ pca_features_df['League'] = df['Comp'].values
 pca_features_df['Position'] = df['Position_Primary'].values
 
 pca_features_df.to_csv('data/pca_features.csv', index=False)
-print(f"Saved PCA-reduced dataset to: data/pca_features.csv")
 print(f"   Original features: {X.shape[1]}")
 print(f"   Reduced to: {n_components_final} principal components")
 print(f"   Variance retained: {pca_final.explained_variance_ratio_.sum()*100:.2f}%")
 print(f"   Dimensionality reduction: {(1 - n_components_final/X.shape[1])*100:.1f}%")
 
-print("\n[STEP 8] Creating component loadings heatmap...")
+print("\n[STEP 8] Creating component loadings heatmap")
 
 top_features_idx = loadings_df.abs().sum(axis=1).sort_values(ascending=False).head(20).index
 loadings_top = loadings_df.loc[top_features_idx, ['PC1', 'PC2', 'PC3', 'PC4', 'PC5']]
@@ -197,24 +193,23 @@ plt.xlabel('Principal Component', fontsize=12)
 plt.ylabel('Feature', fontsize=12)
 plt.tight_layout()
 plt.savefig('visualizations/10_pca_loadings_heatmap.png', dpi=300, bbox_inches='tight')
-print(f"Saved loadings heatmap to: visualizations/10_pca_loadings_heatmap.png")
 plt.close()
 
-print("\n[STEP 9] Saving PCA model and scaler...")
+print("\n[STEP 9] Saving PCA model and scaler")
 
 import pickle
 
 with open('data/scaler.pkl', 'wb') as f:
     pickle.dump(scaler, f)
-print(f"Saved scaler to: data/scaler.pkl")
+
 
 with open('data/pca_model.pkl', 'wb') as f:
     pickle.dump(pca_final, f)
-print(f"Saved PCA model to: data/pca_model.pkl")
 
-print("\n[STEP 10] PCA Summary Statistics...")
 
-print("\nPCA SUMMARY:")
+print("\n[STEP 10] PCA Summary Statistics")
+
+
 print(f"   Original dimensions: {X.shape[1]} features")
 print(f"   Reduced dimensions: {n_components_final} principal components")
 print(f"   Dimensionality reduction: {(1 - n_components_final/X.shape[1])*100:.1f}%")
@@ -222,8 +217,7 @@ print(f"   Total variance retained: {pca_final.explained_variance_ratio_.sum()*1
 print(f"   Components for 90% variance: {n_components_90}")
 print(f"   Components for 95% variance: {n_components_95}")
 
-print("\nPCA & DIMENSIONALITY REDUCTION COMPLETE!")
-print("\nCreated 4 visualizations:")
+
 print("   1. Scree plot (explained variance)")
 print("   2. 2D PCA plot colored by league")
 print("   3. 2D PCA plot colored by position")

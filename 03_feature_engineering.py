@@ -5,9 +5,9 @@ import os
 pd.set_option('display.max_columns', 50)
 pd.set_option('display.max_rows', 100)
 
-print("CS 439 DATA SCIENCE PROJECT - FEATURE ENGINEERING")
 
-print("\n[STEP 1] Loading cleaned dataset...")
+
+print("\n[STEP 1] Loading cleaned dataset")
 
 df = pd.read_csv('data/cleaned_data.csv')
 print(f"Loaded cleaned data: {df.shape[0]} rows x {df.shape[1]} columns")
@@ -15,7 +15,7 @@ print(f"Loaded cleaned data: {df.shape[0]} rows x {df.shape[1]} columns")
 print("\nFirst 5 rows:")
 print(df[['Player', 'Comp', 'Position_Primary', 'Gls', 'Ast', 'Min', 'market_value_in_eur']].head())
 
-print("\n[STEP 2] Creating efficiency metrics...")
+print("\n[STEP 2] Creating efficiency metrics")
 
 df['90s'] = df['Min'] / 90.0
 print(f"Created '90s' feature (full matches played)")
@@ -59,7 +59,7 @@ if 'Int' in df.columns:
     df['Interceptions_per_90'] = df['Int'] / (df['90s'] + 0.01)
     print(f"Created 'Interceptions_per_90' feature")
 
-print("\n[STEP 3] Creating age-based features...")
+print("\n[STEP 3] Creating age-based features")
 
 def categorize_age(age):
     if pd.isna(age):
@@ -80,7 +80,7 @@ print(df['Age_Group'].value_counts())
 df['Age_Squared'] = df['Age'] ** 2
 print(f"Created 'Age_Squared' feature for polynomial regression")
 
-print("\n[STEP 4] Creating league dummy variables...")
+print("\n[STEP 4] Creating league dummy variables")
 
 league_dummies = pd.get_dummies(df['Comp'], prefix='League')
 print(f"Created {league_dummies.shape[1]} league dummy variables:")
@@ -88,7 +88,7 @@ print(f"   {list(league_dummies.columns)}")
 
 df = pd.concat([df, league_dummies], axis=1)
 
-print("\n[STEP 5] Creating position dummy variables...")
+print("\n[STEP 5] Creating position dummy variables")
 
 position_dummies = pd.get_dummies(df['Position_Primary'], prefix='Position')
 print(f"Created {position_dummies.shape[1]} position dummy variables:")
@@ -96,7 +96,7 @@ print(f"   {list(position_dummies.columns)}")
 
 df = pd.concat([df, position_dummies], axis=1)
 
-print("\n[STEP 6] Creating interaction features...")
+print("\n[STEP 6] Creating interaction features")
 
 df['Age_x_Goals'] = df['Age'] * df['Gls']
 print(f"Created 'Age_x_Goals' interaction feature")
@@ -104,7 +104,7 @@ print(f"Created 'Age_x_Goals' interaction feature")
 df['Minutes_x_Goals_per_90'] = df['Min'] * df['Goals_per_90']
 print(f"Created 'Minutes_x_Goals_per_90' interaction feature")
 
-print("\n[STEP 7] Creating value-based features...")
+print("\n[STEP 7] Creating value-based features")
 
 df['Log_Market_Value'] = np.log1p(df['market_value_in_eur'])
 print(f"Created 'Log_Market_Value' feature (log-transformed target)")
@@ -112,11 +112,11 @@ print(f"Created 'Log_Market_Value' feature (log-transformed target)")
 df['Value_per_Goal'] = df['market_value_in_eur'] / (df['Gls'] + 1)
 print(f"Created 'Value_per_Goal' feature")
 
-print("\n[STEP 8] Handling infinite and extreme values...")
+print("\n[STEP 8] Handling infinite and extreme values")
 
 df = df.replace([np.inf, -np.inf], np.nan)
 inf_count = df.isna().sum().sum() - df.isna().sum().sum()
-print(f"Replaced infinite values with NaN")
+
 
 engineered_features = [
     'Goals_per_90', 'Assists_per_90', 'Goal_Contributions_per_90',
@@ -129,16 +129,16 @@ for feature in engineered_features:
     if feature in df.columns:
         df[feature] = df[feature].fillna(0)
 
-print(f"Filled NaN values in engineered features with 0")
+
 
 for feature in engineered_features:
     if feature in df.columns:
         p99 = df[feature].quantile(0.99)
         df[feature] = df[feature].clip(upper=p99)
 
-print(f"Capped extreme values at 99th percentile")
 
-print("\n[STEP 9] Selecting final feature set...")
+
+print("\n[STEP 9] Selecting final feature set")
 
 feature_columns = [
     'Player', 'Squad', 'Comp', 'Position_Primary', 'Age_Group',
@@ -158,7 +158,7 @@ df_features = df[feature_columns].copy()
 
 print(f"Selected {len(feature_columns)} features for modeling")
 
-print("\n[STEP 10] Saving engineered features...")
+print("\n[STEP 10] Saving engineered features")
 
 output_file = 'data/engineered_features.csv'
 df_features.to_csv(output_file, index=False)
@@ -184,5 +184,5 @@ for feature in key_features:
         print(f"      Min:  {df_features[feature].min():.3f}")
         print(f"      Max:  {df_features[feature].max():.3f}")
 
-print("\nFEATURE ENGINEERING COMPLETE!")
+
 

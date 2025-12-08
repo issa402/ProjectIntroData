@@ -6,7 +6,7 @@ pd.set_option('display.max_columns', 50)
 pd.set_option('display.max_rows', 100)
 pd.set_option('display.width', 1000)
 
-print("CS 439 DATA SCIENCE PROJECT - DATA EXPLORATION")
+
 
 print("\n[STEP 1] Loading Dataset 1: Player Performance Stats (2024-2025)")
 
@@ -90,5 +90,5 @@ print("\nSummary statistics for market values:")
 if 'market_value_in_eur' in df_valuations.columns:
     print(df_valuations['market_value_in_eur'].describe())
 
-print("\nDATA EXPLORATION COMPLETE!")
+
 

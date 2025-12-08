@@ -9,17 +9,17 @@ sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (12, 8)
 plt.rcParams['font.size'] = 10
 
-print(" EXPLORATORY DATA ANALYSIS")
 
-print("\n[STEP 1] Loading engineered features...")
+
+print("\n[STEP 1] Loading engineered features")
 
 df = pd.read_csv('data/engineered_features.csv')
 print(f"Loaded engineered features: {df.shape[0]} rows x {df.shape[1]} columns")
 
 os.makedirs('visualizations', exist_ok=True)
-print(f"Created 'visualizations' directory for saving plots")
 
-print("\n[STEP 2] Calculating correlations with market value...")
+
+print("\n[STEP 2] Calculating correlations with market value")
 
 numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
 features_for_correlation = [col for col in numeric_cols
@@ -43,7 +43,7 @@ print(corr_df.head(20).to_string())
 corr_df.to_csv('data/correlation_analysis.csv')
 print(f"\nSaved correlation analysis to: data/correlation_analysis.csv")
 
-print("\n[STEP 3] Creating correlation heatmap...")
+print("\n[STEP 3] Creating correlation heatmap")
 
 key_features = [
     'market_value_in_eur', 'Age', 'Gls', 'Ast', 'xG', 'xAG',
@@ -63,10 +63,10 @@ plt.xticks(rotation=45, ha='right')
 plt.yticks(rotation=0)
 plt.tight_layout()
 plt.savefig('visualizations/01_correlation_heatmap.png', dpi=300, bbox_inches='tight')
-print(f"Saved correlation heatmap to: visualizations/01_correlation_heatmap.png")
+
 plt.close()
 
-print("\n[STEP 4] Creating Age vs Market Value scatter plot...")
+print("\n[STEP 4] Creating Age vs Market Value scatter plot")
 
 fig, ax = plt.subplots(figsize=(14, 8))
 leagues = df['Comp'].unique()
@@ -86,10 +86,9 @@ ax.grid(True, alpha=0.3)
 ax.legend(title='League', loc='upper right', frameon=True, shadow=True)
 plt.tight_layout()
 plt.savefig('visualizations/02_age_vs_value.png', dpi=300, bbox_inches='tight')
-print(f"Saved Age vs Value plot to: visualizations/02_age_vs_value.png")
 plt.close()
 
-print("\n[STEP 5] Creating Goals vs Market Value scatter plot...")
+print("\n[STEP 5] Creating Goals vs Market Value scatter plot")
 
 fig, ax = plt.subplots(figsize=(14, 8))
 positions = df['Position_Primary'].unique()
@@ -109,10 +108,10 @@ ax.grid(True, alpha=0.3)
 ax.legend(title='Position', loc='upper left', frameon=True, shadow=True)
 plt.tight_layout()
 plt.savefig('visualizations/03_goals_vs_value.png', dpi=300, bbox_inches='tight')
-print(f"Saved Goals vs Value plot to: visualizations/03_goals_vs_value.png")
+
 plt.close()
 
-print("\n[STEP 6] Creating market value distribution by league...")
+print("\n[STEP 6] Creating market value distribution by league")
 
 fig, ax = plt.subplots(figsize=(14, 8))
 sns.boxplot(data=df, x='Comp', y='market_value_in_eur', ax=ax, palette='Set3')
@@ -124,10 +123,9 @@ plt.xticks(rotation=45, ha='right')
 ax.grid(True, alpha=0.3, axis='y')
 plt.tight_layout()
 plt.savefig('visualizations/04_value_by_league.png', dpi=300, bbox_inches='tight')
-print(f"Saved value by league plot to: visualizations/04_value_by_league.png")
 plt.close()
 
-print("\n[STEP 7] Creating top 20 most valuable players chart...")
+print("\n[STEP 7] Creating top 20 most valuable players chart")
 
 top_20 = df.nlargest(20, 'market_value_in_eur')[['Player', 'market_value_in_eur', 'Comp', 'Position_Primary']]
 fig, ax = plt.subplots(figsize=(14, 10))
@@ -147,10 +145,9 @@ ax.grid(True, alpha=0.3, axis='x')
 ax.invert_yaxis()
 plt.tight_layout()
 plt.savefig('visualizations/05_top_20_players.png', dpi=300, bbox_inches='tight')
-print(f"Saved top 20 players chart to: visualizations/05_top_20_players.png")
 plt.close()
 
-print("\n[STEP 8] Creating market value distribution histogram...")
+print("\n[STEP 8] Creating market value distribution histogram")
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
 ax1.hist(df['market_value_in_eur'] / 1_000_000, bins=50, color='skyblue', edgecolor='black', alpha=0.7)
@@ -179,10 +176,9 @@ ax2.legend()
 
 plt.tight_layout()
 plt.savefig('visualizations/06_value_distribution.png', dpi=300, bbox_inches='tight')
-print(f"Saved value distribution plot to: visualizations/06_value_distribution.png")
 plt.close()
 
-print("\n[STEP 9] Calculating summary statistics by league...")
+print("\n[STEP 9] Calculating summary statistics by league")
 
 league_stats = df.groupby('Comp').agg({
     'market_value_in_eur': ['count', 'mean', 'median', 'std', 'min', 'max'],
@@ -208,9 +204,9 @@ print("\nSummary Statistics by League:")
 print(league_stats.to_string())
 
 league_stats.to_csv('data/league_statistics.csv')
-print(f"\nSaved league statistics to: data/league_statistics.csv")
 
-print("\n[STEP 10] Calculating summary statistics by position...")
+
+print("\n[STEP 10] Calculating summary statistics by position")
 
 position_stats = df.groupby('Position_Primary').agg({
     'market_value_in_eur': ['count', 'mean', 'median'],
@@ -226,10 +222,9 @@ print("\nSummary Statistics by Position:")
 print(position_stats.to_string())
 
 position_stats.to_csv('data/position_statistics.csv')
-print(f"\nSaved position statistics to: data/position_statistics.csv")
 
-print("\nEXPLORATORY DATA ANALYSIS COMPLETE!")
-print("\nCreated 6 visualizations:")
+
+
 print("   1. Correlation heatmap")
 print("   2. Age vs Market Value scatter plot")
 print("   3. Goals vs Market Value scatter plot")

@@ -11,9 +11,9 @@ import os
 sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (12, 8)
 
-print("CS 439 DATA SCIENCE PROJECT - REGRESSION MODELS")
 
-print("\n[STEP 1] Loading data and preparing features...")
+
+print("\n[STEP 1] Loading data and preparing features")
 
 df = pd.read_csv('data/engineered_features.csv')
 print(f"Loaded data: {df.shape[0]} rows x {df.shape[1]} columns")
@@ -43,7 +43,7 @@ print(f"   Target variable: market_value_in_eur")
 print(f"   Target range: {y.min():,.0f} to {y.max():,.0f}")
 print(f"   Target mean: {y.mean():,.0f}")
 
-print("\n[STEP 2] Splitting data into train and test sets...")
+print("\n[STEP 2] Splitting data into train and test sets")
 
 X_train, X_test, y_train, y_test = train_test_split(
     X, y,
@@ -55,7 +55,7 @@ print(f"Split data:")
 print(f"   Training set: {X_train.shape[0]} samples ({X_train.shape[0]/len(X)*100:.1f}%)")
 print(f"   Test set: {X_test.shape[0]} samples ({X_test.shape[0]/len(X)*100:.1f}%)")
 
-print("\n[STEP 3] Standardizing features...")
+print("\n[STEP 3] Standardizing features")
 
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
@@ -65,7 +65,7 @@ print(f"Standardized features")
 print(f"   Training mean: {X_train_scaled.mean():.6f} (should be ~0)")
 print(f"   Training std: {X_train_scaled.std():.6f} (should be ~1)")
 
-print("\n[STEP 4] Building univariate linear regression models...")
+print("\n[STEP 4] Building univariate linear regression models")
 
 univariate_results = []
 key_features = ['Age', 'Gls', 'Ast', 'Goals_per_90', 'Assists_per_90',
@@ -101,9 +101,9 @@ print("\nUnivariate Regression Results (sorted by R2):")
 print(univariate_df.to_string(index=False))
 
 univariate_df.to_csv('data/univariate_regression_results.csv', index=False)
-print(f"\nSaved univariate results to: data/univariate_regression_results.csv")
 
-print("\n[STEP 5] Building multivariate linear regression model...")
+
+print("\n[STEP 5] Building multivariate linear regression model")
 
 model_multi = LinearRegression()
 model_multi.fit(X_train_scaled, y_train)
@@ -149,7 +149,7 @@ print(feature_importance.head(10)[['Feature', 'Coefficient']].to_string(index=Fa
 
 feature_importance.to_csv('data/feature_importance.csv', index=False)
 
-print("\n[STEP 6] Implementing gradient descent manually...")
+print("\n[STEP 6] Implementing gradient descent manually")
 
 def gradient_descent(X, y, learning_rate=0.01, n_iterations=1000, verbose=True):
     n_samples, n_features = X.shape
@@ -172,7 +172,7 @@ def gradient_descent(X, y, learning_rate=0.01, n_iterations=1000, verbose=True):
 
     return weights, bias, cost_history
 
-print("\nRunning gradient descent (1000 iterations)...")
+print("\nRunning gradient descent (1000 iterations)")
 weights_gd, bias_gd, cost_history = gradient_descent(
     X_train_scaled,
     y_train.values,
@@ -207,10 +207,9 @@ plt.ylabel('Cost (MSE)', fontsize=12)
 plt.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.savefig('visualizations/11_gradient_descent_convergence.png', dpi=300, bbox_inches='tight')
-print(f"\nSaved convergence plot to: visualizations/11_gradient_descent_convergence.png")
 plt.close()
 
-print("\n[STEP 7] Building polynomial regression model...")
+print("\n[STEP 7] Building polynomial regression model")
 
 poly = PolynomialFeatures(degree=2, include_bias=False)
 poly_features = ['Age', 'Gls', 'Ast', 'Min']
@@ -240,7 +239,7 @@ print(f"   R2 Score: {poly_r2:.4f}")
 print(f"   MSE: {poly_mse:,.0f}")
 print(f"   MAE: {poly_mae:,.0f}")
 
-print("\n[STEP 8] Building regularized regression models...")
+print("\n[STEP 8] Building regularized regression models")
 
 model_ridge = Ridge(alpha=1000.0)
 model_ridge.fit(X_train_scaled, y_train)
@@ -271,7 +270,7 @@ print(f"   MAE: {lasso_mae:,.0f}")
 non_zero_coefs = np.sum(model_lasso.coef_ != 0)
 print(f"   Features selected: {non_zero_coefs} out of {len(model_lasso.coef_)}")
 
-print("\n[STEP 9] Performing cross-validation...")
+print("\n[STEP 9] Performing cross-validation")
 
 cv_scores = cross_val_score(
     model_multi,
@@ -287,7 +286,7 @@ print(f"   Mean R2: {cv_scores.mean():.4f}")
 print(f"   Std R2: {cv_scores.std():.4f}")
 print(f"   95% Confidence Interval: [{cv_scores.mean() - 1.96*cv_scores.std():.4f}, {cv_scores.mean() + 1.96*cv_scores.std():.4f}]")
 
-print("\n[STEP 10] Comparing all models...")
+print("\n[STEP 10] Comparing all models")
 
 model_comparison = pd.DataFrame({
     'Model': ['Multivariate Linear', 'Gradient Descent', 'Polynomial', 'Ridge', 'Lasso'],
@@ -302,7 +301,7 @@ print("\nMODEL COMPARISON (sorted by R2):")
 print(model_comparison.to_string(index=False))
 
 model_comparison.to_csv('data/model_comparison.csv', index=False)
-print(f"\nSaved model comparison to: data/model_comparison.csv")
+
 
 fig, axes = plt.subplots(1, 3, figsize=(18, 6))
 
@@ -327,7 +326,6 @@ axes[2].tick_params(axis='x', rotation=45)
 
 plt.tight_layout()
 plt.savefig('visualizations/12_model_comparison.png', dpi=300, bbox_inches='tight')
-print(f"Saved model comparison plot to: visualizations/12_model_comparison.png")
 plt.close()
 
 fig, ax = plt.subplots(figsize=(10, 10))
@@ -347,7 +345,6 @@ ax.grid(True, alpha=0.3)
 
 plt.tight_layout()
 plt.savefig('visualizations/13_predicted_vs_actual.png', dpi=300, bbox_inches='tight')
-print(f"Saved predicted vs actual plot to: visualizations/13_predicted_vs_actual.png")
 plt.close()
 
 predictions_df = pd.DataFrame({
@@ -360,10 +357,7 @@ predictions_df = pd.DataFrame({
 })
 
 predictions_df.to_csv('data/predictions.csv', index=False)
-print(f"Saved predictions to: data/predictions.csv")
 
-print("\nREGRESSION MODELS COMPLETE!")
-print("\nSummary:")
 print(f"   Best Model: {model_comparison.iloc[0]['Model']}")
 print(f"   Best R2: {model_comparison.iloc[0]['R2']:.4f}")
 print(f"   Best MSE: {model_comparison.iloc[0]['MSE']:,.0f}")
